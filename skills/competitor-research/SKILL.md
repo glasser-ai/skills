@@ -1,8 +1,8 @@
 ---
 name: competitor-research
-description: Research competitors in depth from a name or domain: who is behind them, how they are funded, what they sell, where their traffic comes from, what they hire for, and where they spend on ads. One profile per competitor, plus a comparison when several are given. Runs on Glasser (paid per call).
+description: Research competitors in depth from a name or domain. Find out who is behind them, how they are funded, what they sell, where their traffic comes from, what they hire for, and where they spend on ads. One profile per competitor, plus a comparison when several are given. Runs on Glasser (paid per call).
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
   category: research
 ---
 

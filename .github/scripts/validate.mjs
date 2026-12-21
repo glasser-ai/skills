@@ -99,6 +99,9 @@ function parseFrontmatter(text, where, mirror = false) {
         continue;
       }
       fm[key] = unquote(value);
+      if (key === "description" && fm[key] === value && /:\s/.test(value)) {
+        error(where, "unquoted description contains ': ' and will be skipped by YAML readers");
+      }
     } else {
       if (!inMetadata) {
         error(where, `unexpected indented frontmatter line ${i + 1}: ${JSON.stringify(line)}`);

@@ -76,7 +76,7 @@ Each skill is one directory with one `SKILL.md` and stands on its own; copy only
 | [ad-intelligence](skills/ad-intelligence/) | When the user wants to see what a company is running in paid ads — on Meta (Facebook, Instagram, Threads), Google, LinkedIn and TikTok — what the ads say, which creatives have run longest, where they send people, and how the messaging differs by platform. |
 | [competitor-ad-research](skills/competitor-ad-research/) | Research competitors' public Meta, Google, TikTok, and LinkedIn ads through Glasser, identify observable creative patterns, and propose evidence-linked ad tests. |
 | [influencer-prospecting](skills/influencer-prospecting/) | When the user wants creators to work with — influencers, KOLs, UGC creators, affiliates — for a product or category, across TikTok, Instagram, YouTube, X, Threads and LinkedIn, or Douyin, Xiaohongshu, Bilibili, Kuaishou and Weibo for China. |
-| [social-trends](skills/social-trends/) | When the user wants to know what is trending on social platforms — right now across a whole platform, or inside a category they care about — and how those trends move: Douyin, Xiaohongshu, Weibo, Bilibili, Kuaishou and Zhihu on the China side; TikTok, YouTube, Instagram, Reddit and X elsewhere. |
+| [social-trends](skills/social-trends/) | When the user wants to know what is trending on social platforms — right now across a whole platform, or inside a category they care about — and how those trends move. |
 | [youtube-kol-finder](skills/youtube-kol-finder/) | Find and qualify YouTube creators for product partnerships, sponsorships, or affiliate campaigns from a product description or website, a creator brief, or reference channels. |
 
 ### Sales
@@ -100,7 +100,7 @@ Each skill is one directory with one `SKILL.md` and stands on its own; copy only
 
 | Skill | What it does |
 |---|---|
-| [competitor-research](skills/competitor-research/) | Research competitors in depth from a name or domain: who is behind them, how they are funded, what they sell, where their traffic comes from, what they hire for, and where they spend on ads. |
+| [competitor-research](skills/competitor-research/) | Research competitors in depth from a name or domain. |
 | [product-demand-research](skills/product-demand-research/) | When the user wants to know whether people actually have the problem a product idea solves — what they complain about, what they ask for, what they use instead, and the words they use for it — drawn from public discussion on Reddit, YouTube, TikTok, Hacker-News-style forums and Chinese Q&A platforms. |
 
 ### Investment
