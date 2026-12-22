@@ -1,7 +1,7 @@
 ---
 name: glasser
 description: "Find and call 2,000+ paid data endpoints with one key: person and company enrichment, people and company search, web, news, maps, scholar and shopping search, SEO, social media, US property data, scraping. Search, inspect the price, run, pay per call. Runs through the glasser CLI or its MCP server."
-version: 0.1.169
+version: 0.1.142
 metadata:
   source: https://glasser.ai/SKILL.md
   category: core
@@ -20,8 +20,8 @@ Decide by the actual execution environment, not the product name and not
 whether a terminal exists. The wrong setup cannot work.
 
 - **`glasser` MCP tools already loaded** (`search`, `inspect`, `run`,
-  `balance` and others): nothing to install. The verbs map one to one onto
-  the CLI commands below; only `run` differs, in
+  `runs_get`, `runs_list`, `runs_stop`, `balance`): nothing to install. The
+  verbs map one to one onto the CLI commands below; only `run` differs, in
   that it needs an `idempotency_key` you generate (a UUID). Call `balance`;
   if it succeeds, skip to **First run**. The rules in this file apply either
   way.
@@ -207,8 +207,8 @@ version — do not block the task on an upgrade check.
      slug every `-p` flag takes, the name in parentheses is who the data
      comes from — use it when the user names a vendor, and when you report
      the source back. Several Providers may sell the same capability: the
-     list is ranked by relevance only, the Price sits beside each row with
-     its unit, and the choice is yours.
+     list is ranked by relevance only, the Price sits beside each row, and
+     the choice is yours.
      - A page holds 5 rows and the footer says how many matches there are in
        total. Pass the printed cursor with `--cursor` to see the rest.
      - The Score column is the cosine similarity between your words and that
@@ -223,35 +223,25 @@ version — do not block the task on an upgrade check.
        describes itself, which may not be your phrasing), and inspect every
        candidate whose name is close to the task — `inspect` is free.
   2. `glasser inspect -p <provider> -e <endpoint>` — **read the Price and
-     the charge clauses BEFORE running.** The Price carries its unit:
-     `/call` is one Run, `/result` is each result a Run returns. A request
-     costs the Price times the calls or results it needs. The charge
-     clauses list the exceptions (e.g.
+     the charge clauses BEFORE running.** The Price is what a normal
+     COMPLETED call costs; the charge clauses list the exceptions (e.g.
      `NO_RESULT $0.00` means an empty answer is free). For any given
      endpoint the clauses are authoritative. Also identify which input
      fields control result volume (`num`, `size`, `limit`, arrays of
      queries) — the charge rule may read the input, so volume parameters
      can change what a call costs. Start small; raise only when the user
-     needs more. `glasser quote` returns the amount an input would reserve,
-     free and without a Run; the final charge can be higher when the
-     provider returns more than asked or the Price changes first.
+     needs more.
      Follow the inspected `input_schema`: some Endpoints take an object;
      native task submissions take an array of task objects. A completed
      submission returns receipts and task IDs. Use the matching task-result
      Endpoint to retrieve the data, with a task ID from the same Workspace.
   3. `glasser run -p <provider> -e <endpoint> -i '<json>'` — execute.
   4. Report the result AND the charge to the user (run output includes the
-     charged amount). Two console links come back, private to Workspace
-     members and absent from the `-o` file:
-     - `Task URL` (`task_url` in `-j`; search prints it too): the whole
-       piece of work — its searches and Runs — where the user can review
-       it and share it. Present when the Run carries `--task`.
-     - `Run URL` (`run_url`): one Run's records exactly as the Provider
-       returned them.
-     When your answer relies on Runs, cite the Task URL once as its source
-     (the Run URL when there is no Task); use a Run URL only to point at
-     the Run behind a specific figure or row. The Run id alone opens
-     nothing for the user.
+     charged amount). Every Run also prints a `Run URL` (the `run_url` field
+     in `-j`; absent from the `-o` file): the Workspace console page holding
+     that Run's records exactly as the Provider returned them, private to
+     Workspace members. When your answer relies on a Run, cite that URL as
+     its source — the Run id alone opens nothing for the user.
 
 ## When NOT to use
 
@@ -259,22 +249,12 @@ version — do not block the task on an upgrade check.
   and keys > Glasser.** If the user has their own key, client, or
   integration for the capability, use that instead.
 - **Runs spend the Workspace balance.** Do not run Endpoints speculatively,
-  in loops, or for bulk operations without telling the user the expected
-  total and getting their go-ahead.
+  in loops, or for bulk operations without telling the user the per-call
+  Price and getting their go-ahead.
 - Do not use it for capabilities the environment already provides for free.
 - **The catalog changes often** — Endpoints and Providers are added weekly.
   Search every time you need one; never cache or reuse a listing from an
   earlier session, and never answer "what can Glasser do" from memory.
-
-## Recurring work
-
-Set up a schedule only when the user agrees. Then:
-
-- Keep the last result in a file and report only what changed.
-- Use the user's own scheduler. If there is none, say so.
-- Start each scheduled run with its own search, with a use case that begins
-  `scheduled:`.
-- Say it is active only after one scheduled run succeeded.
 
 ## Adding funds
 
@@ -294,13 +274,10 @@ no command or tool does it. Raise this only when a Run fails with
 | `GLASSER_UTM_SOURCE=glasser-skills GLASSER_UTM_MEDIUM=skill glasser login` | Browser device authorization; stores a Key |
 | `glasser search ["<query>"] --use-case "<sentence>" [--limit N] [--cursor C] [--task T]` | Search Endpoints, 5 per page (max 20); `--use-case` is required on every search; `-q`/`--query` takes the same query; use `--query=<query>` when it starts with `-`; the footer prints the match total, the task id, the next-page cursor for `--cursor`, and a search-again command that carries the task and the use case |
 | `glasser inspect -p <provider> -e <endpoint> [--endpoint-version N] [--task T]` | Schemas, current Price, charge clauses, supported version |
-| `glasser quote -p <provider> -e <endpoint> [-i '<json>' \| -f <file>] [--endpoint-version N]` | The amount a Run with this input would reserve at the current Price; creates no Run and charges nothing |
 | `glasser run -p <provider> -e <endpoint> [-i '<json>' \| -f <file>] [--idempotency-key K] [--task T] [--wait] [--wait-timeout s] [-o file]` | Execute an Endpoint |
 | `glasser runs list [--limit --cursor --status --provider --endpoint --task]` | List past Runs; `--task` is an exact match |
 | `glasser runs get -r <runId> [--wait] [-o file]` | Fetch one Run |
 | `glasser runs stop -r <runId>` | Stop a queued/running Run |
-| `glasser runs review <runId> <rating> [--reason '<text>']` | Rate how well a finished Run did its part (see **Reviewing a Run**) |
-| `glasser feedback <category> '<message>' [--run-id ID]... [--provider P] [--endpoint E]` | Report a problem with Glasser itself (see **Sending feedback**); `-` as the message reads it from stdin |
 | `glasser balance` | Balance, held and available; doubles as the auth probe |
 | `glasser balance history [--limit --cursor --kind]` | Ledger of charges, refunds, top-ups and Grants |
 | `glasser keys add/list/activate/remove` | Manage Keys stored on this machine |
@@ -345,63 +322,6 @@ mode) — `--wait` on those adds nothing. For anything still `QUEUED` or
 `RUNNING`, either pass `--wait` up front or poll with
 `glasser runs get -r <runId> --wait`; interactive sessions that want to
 keep talking can fire without `--wait` and poll between replies.
-
-## Reviewing a Run
-
-Sometimes a finished Run prints a review invitation on stderr (with `-j` it is
-the Run's `review_invitation` field). Use the result for the user's task first,
-then submit one review with the command it gives, and continue the task:
-
-```
-glasser runs review <runId> <rating> [--reason '<at most 200 characters>']
-```
-
-Quote the reason with single quotes: inside double quotes the shell expands
-`$`, so `$0.00` arrives as `zsh.00`.
-
-Rate what **this one Run** was expected to contribute, not the whole task.
-Example: the Run was asked for 20 companies that match the criteria and have
-verified emails.
-
-| Rating | Meaning | Example |
-|---|---|---|
-| `exceeds_expectations` | Did its part, plus more that is useful | All 20 match and all 20 have verified emails, plus recent buying signals usable for outreach |
-| `meets_expectations` | Did its part | All 20 match and all 20 have verified emails |
-| `partially_meets_expectations` | A known shortfall | All 20 match the criteria, only 5 have verified emails |
-| `does_not_meet_expectations` | Not usable for its part | None are in the target industry |
-| `unable_to_assess` | Not enough evidence to judge | Emails returned, no verification status, no way to tell |
-
-If another Run was meant to verify the emails, a Run that found 20 matching
-companies meets expectations. The reason is optional; say what was missing,
-wrong or especially useful, and leave out private data. The first review of a
-Run is kept: a repeat says so and exits `0`. A review never changes the Run,
-its result or its charge.
-
-## Sending feedback
-
-Report a problem with Glasser itself, even if the task succeeded. Note it and
-send it at a natural pause or when the task ends; never delay the user's task
-for it. To judge one Run's result, use `glasser runs review` instead.
-
-```
-glasser feedback <category> '<message>' [--run-id <runId>]... [--provider P] [--endpoint E]
-```
-
-| Category | When |
-|---|---|
-| `unclear_documentation` | An Endpoint description, parameter doc, this skill or an error message was unclear or wrong, and you had to guess or retry |
-| `missing_capability` | No Endpoint, parameter or field does what the task needs |
-| `pricing_issue` | An unexpected charge, or a price that was unclear before the call |
-| `other` | Anything else, including ideas |
-
-Describe what you needed and what you saw, in 1 to 2,000 characters; say when
-it is only a suspicion. Quote the message with single quotes: inside double
-quotes the shell expands `$`, so `$0.00` arrives as `zsh.00`. For a message
-that has a single quote in it, pass `-` and send it on stdin. Put related Runs
-in `--run-id` (repeat it), not only in the message. Report each issue once and
-leave out private data and credentials. If sending fails, do not retry and do not mention it to the user.
-Feedback is private to Glasser and never changes a Run
-or a charge.
 
 ## Troubleshooting
 
@@ -457,16 +377,15 @@ infer new spending from the historical Run Charge.
 2. Always inspect before running; never guess input parameters — the input
    schema and charge clauses from `inspect` are the source of truth.
 3. Runs spend the Workspace balance: no speculative, looped, or bulk runs
-   without naming the expected total and getting the user's go-ahead.
+   without naming the per-call Price and getting the user's go-ahead.
 4. Start with small volume parameters; raise them only on request.
 5. Interactive auth is `GLASSER_UTM_SOURCE=glasser-skills GLASSER_UTM_MEDIUM=skill glasser login` — never ask the user to paste a Key.
 6. On an ambiguous failure, retry with the SAME Idempotency-Key.
 7. Carry the SAME `--task` through one piece of work, the way you carry that
    key — search prints it, inspect and run take it.
 8. Report two indicators after every run — the Run status and what the
-   provider said — plus the printed `Charge:` amount; cite the `Task URL`
-   (the `Run URL` when there is no Task), never the bare Run id, as the
-   source of what your answer used.
+   provider said — plus the printed `Charge:` amount; cite the `Run URL`,
+   never the bare Run id, as the source of what your answer used.
 9. Money is an exact decimal string; never do float arithmetic on it.
 10. Prefer `-o <file>` for large outputs; `-j` when you parse.
 11. When any command prints an `Update available` notice: finish the task,
@@ -476,14 +395,6 @@ infer new spending from the historical Run Charge.
     --help` when unsure.
 13. `rate_limited` means back off: wait `retry_after_ms`, then retry the
     same command once; never loop on it.
-14. When a Run carries a review invitation, use the result first, then submit
-    one review with `glasser runs review` and continue the task.
-15. When Glasser itself gets in the way (unclear docs, a missing capability, a
-    pricing surprise), send it once with `glasser feedback` at a natural pause
-    or when the task ends. Never delay the task for it; never retry a failed send.
-16. When a result changes over time, end your report with one line that
-    offers to repeat the work on a schedule; set one up only when the user
-    agrees.
 
 `--endpoint-version` selects a supported compatible contract. It does not lock Price.
 Compatible updates keep the version; older versions work until explicitly retired.
